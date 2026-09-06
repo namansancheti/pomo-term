@@ -1,5 +1,6 @@
 import React, {useState, useEffect} from 'react';
 import {Text} from 'ink';
+import {ProgressBar} from './ProgressBar.js';
 
 export const Timer = () => {
 	const [counter, setCounter] = useState(20);
@@ -18,5 +19,10 @@ export const Timer = () => {
 		return <Text color="red">completed!</Text>;
 	}
 
-	return <Text color="green">{counter} tests passed</Text>;
+	return (
+		<>
+			<ProgressBar percent={(20 - counter) / 20} />
+			<Text color="green">{counter}</Text>
+		</>
+	);
 };
