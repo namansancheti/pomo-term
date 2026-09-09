@@ -1,8 +1,9 @@
 import React, {useState, useEffect} from 'react';
 import {Box, Spacer, Text} from 'ink';
 import {ProgressBar} from './ProgressBar.js';
+import {uiSounds} from './synth.js';
 
-const DEFAULT_SESSION_TIMER_IN_SECS = 25 * 60;
+const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
 
 export const Timer = () => {
 	const [counter, setCounter] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
@@ -25,9 +26,11 @@ export const Timer = () => {
 	}, []);
 
 	if (counter <= 0) {
+		uiSounds.success();
 		return <Text color="red">completed!</Text>;
 	}
 
+	// uiSounds.error();
 	return (
 		<Box flexDirection="column" height={3}>
 			<Text color="yellow">{formatCounter(counter)}</Text>
