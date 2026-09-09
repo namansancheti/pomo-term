@@ -9,7 +9,9 @@
 	},
 	"scripts": {
 		"build": "tsc",
-		"dev": "tsc --watch",
+		"ts:dev": "tsc --watch",
+		"start": "node dist/cli.js",
+		"dev": "npm run build && npm run start",
 		"test": "prettier --check . && xo && ava"
 	},
 	"files": [
