@@ -2,6 +2,7 @@ import React, {useState, useEffect, useRef} from 'react';
 import {Box, Spacer, Text, useApp, useInput} from 'ink';
 import {ProgressBar} from './ProgressBar.js';
 import {Confetti} from './Confetti.js';
+import {Cat, type CatStatus} from './Cat.js';
 import {uiSounds} from './synth.js';
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
@@ -75,21 +76,35 @@ export const Timer = () => {
 		}
 	});
 
-	if (isDone) {
-		return confettiFinished ? (
-			<Text color="red">completed!</Text>
-		) : (
-			<Confetti onComplete={() => setConfettiFinished(true)} />
-		);
-	}
+	const catStatus: CatStatus = isDone
+		? 'jumping'
+		: isPaused
+		? 'sitting'
+		: 'walking';
 
-	// uiSounds.error();
 	return (
-		<Box flexDirection="column" height={4}>
-			<Text color="yellow">{formatCounter(counter)}</Text>
-			<Spacer />
-			<ProgressBar percent={(total - counter) / total} />
-			<Text dimColor>↑ +1 min • space pause/resume • r reset • q quit</Text>
+		<Box flexDirection="row">
+			<Box flexDirection="column" flexGrow={1}>
+				{isDone ? (
+					confettiFinished ? (
+						<Text color="red">completed!</Text>
+					) : (
+						<Confetti onComplete={() => setConfettiFinished(true)} />
+					)
+				) : (
+					<Box flexDirection="column" height={4}>
+						<Text color="yellow">{formatCounter(counter)}</Text>
+						<Spacer />
+						<ProgressBar percent={(total - counter) / total} />
+						<Text dimColor>
+							↑ +1 min • space pause/resume • r reset • q quit
+						</Text>
+					</Box>
+				)}
+			</Box>
+			<Box alignSelf="flex-end" marginLeft={2}>
+				<Cat status={catStatus} />
+			</Box>
 		</Box>
 	);
 };
