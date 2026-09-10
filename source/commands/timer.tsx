@@ -1,6 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
 import {Box, Spacer, Text, useApp, useInput} from 'ink';
 import {ProgressBar} from './ProgressBar.js';
+import {Confetti} from './Confetti.js';
 import {uiSounds} from './synth.js';
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
@@ -9,6 +10,9 @@ export const Timer = () => {
 	const [counter, setCounter] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
 	const [total, setTotal] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
 	const [isPaused, setIsPaused] = useState(false);
+	const [isDone, setIsDone] = useState(false);
+	const [confettiFinished, setConfettiFinished] = useState(false);
+	const hasCompletedRef = useRef(false);
 	const {exit} = useApp();
 
 	const isPausedRef = useRef(isPaused);
@@ -27,6 +31,7 @@ export const Timer = () => {
 		const timer = setInterval(() => {
 			setCounter(previousCounter => {
 				if (isPausedRef.current) return previousCounter;
+				if (previousCounter <= 0) return previousCounter;
 				return previousCounter - 1;
 			});
 		}, 1000);
@@ -36,34 +41,46 @@ export const Timer = () => {
 		};
 	}, []);
 
-	useInput(
-		(input, key) => {
-			if (input === 'q') {
-				exit();
-				return;
-			}
+	useEffect(() => {
+		if (counter <= 0 && !hasCompletedRef.current) {
+			hasCompletedRef.current = true;
+			uiSounds.success();
+			setIsDone(true);
+		}
+	}, [counter]);
 
-			if (input === ' ') {
-				setIsPaused(previousIsPaused => !previousIsPaused);
-			}
+	useInput((input, key) => {
+		if (input === 'q') {
+			exit();
+			return;
+		}
 
-			if (key.upArrow) {
-				setCounter(previousCounter => previousCounter + 60);
-				setTotal(previousTotal => previousTotal + 60);
-			}
+		if (counter <= 0) {
+			return;
+		}
 
-			if (input === 'r') {
-				setCounter(DEFAULT_SESSION_TIMER_IN_SECS);
-				setTotal(DEFAULT_SESSION_TIMER_IN_SECS);
-				setIsPaused(false);
-			}
-		},
-		{isActive: counter > 0},
-	);
+		if (input === ' ') {
+			setIsPaused(previousIsPaused => !previousIsPaused);
+		}
 
-	if (counter <= 0) {
-		uiSounds.success();
-		return <Text color="red">completed!</Text>;
+		if (key.upArrow) {
+			setCounter(previousCounter => previousCounter + 60);
+			setTotal(previousTotal => previousTotal + 60);
+		}
+
+		if (input === 'r') {
+			setCounter(DEFAULT_SESSION_TIMER_IN_SECS);
+			setTotal(DEFAULT_SESSION_TIMER_IN_SECS);
+			setIsPaused(false);
+		}
+	});
+
+	if (isDone) {
+		return confettiFinished ? (
+			<Text color="red">completed!</Text>
+		) : (
+			<Confetti onComplete={() => setConfettiFinished(true)} />
+		);
 	}
 
 	// uiSounds.error();
