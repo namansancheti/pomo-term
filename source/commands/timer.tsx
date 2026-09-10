@@ -7,6 +7,7 @@ const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
 
 export const Timer = () => {
 	const [counter, setCounter] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
+	const [total, setTotal] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
 	const [isPaused, setIsPaused] = useState(false);
 	const {exit} = useApp();
 
@@ -36,7 +37,7 @@ export const Timer = () => {
 	}, []);
 
 	useInput(
-		input => {
+		(input, key) => {
 			if (input === 'q') {
 				exit();
 				return;
@@ -44,6 +45,17 @@ export const Timer = () => {
 
 			if (input === ' ') {
 				setIsPaused(previousIsPaused => !previousIsPaused);
+			}
+
+			if (key.upArrow) {
+				setCounter(previousCounter => previousCounter + 60);
+				setTotal(previousTotal => previousTotal + 60);
+			}
+
+			if (input === 'r') {
+				setCounter(DEFAULT_SESSION_TIMER_IN_SECS);
+				setTotal(DEFAULT_SESSION_TIMER_IN_SECS);
+				setIsPaused(false);
 			}
 		},
 		{isActive: counter > 0},
@@ -59,13 +71,8 @@ export const Timer = () => {
 		<Box flexDirection="column" height={4}>
 			<Text color="yellow">{formatCounter(counter)}</Text>
 			<Spacer />
-			<ProgressBar
-				percent={
-					(DEFAULT_SESSION_TIMER_IN_SECS - counter) /
-					DEFAULT_SESSION_TIMER_IN_SECS
-				}
-			/>
-			<Text dimColor>space pause/resume • q quit</Text>
+			<ProgressBar percent={(total - counter) / total} />
+			<Text dimColor>↑ +1 min • space pause/resume • r reset • q quit</Text>
 		</Box>
 	);
 };
