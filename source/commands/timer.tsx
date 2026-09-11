@@ -6,10 +6,34 @@ import {Cat, type CatStatus} from './Cat.js';
 import {uiSounds} from './synth.js';
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
+const DEFAULT_BREAK_TIMER_IN_SECS = 0.25 * 60;
+
+type SessionType = 'work' | 'break';
+
+type SessionDefinition = {
+	type: SessionType;
+	label: string;
+	durationInSecs: number;
+};
+
+const SESSIONS: SessionDefinition[] = [
+	{
+		type: 'work',
+		label: 'work session',
+		durationInSecs: DEFAULT_SESSION_TIMER_IN_SECS,
+	},
+	{type: 'break', label: 'break', durationInSecs: DEFAULT_BREAK_TIMER_IN_SECS},
+	{
+		type: 'work',
+		label: 'work session',
+		durationInSecs: DEFAULT_SESSION_TIMER_IN_SECS,
+	},
+];
 
 export const Timer = () => {
-	const [counter, setCounter] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
-	const [total, setTotal] = useState(DEFAULT_SESSION_TIMER_IN_SECS);
+	const [currentSessionIndex, setCurrentSessionIndex] = useState(0);
+	const [counter, setCounter] = useState(SESSIONS[0]!.durationInSecs);
+	const [total, setTotal] = useState(SESSIONS[0]!.durationInSecs);
 	const [isPaused, setIsPaused] = useState(false);
 	const [isDone, setIsDone] = useState(false);
 	const [confettiFinished, setConfettiFinished] = useState(false);
@@ -43,12 +67,27 @@ export const Timer = () => {
 	}, []);
 
 	useEffect(() => {
-		if (counter <= 0 && !hasCompletedRef.current) {
-			hasCompletedRef.current = true;
-			uiSounds.success();
-			setIsDone(true);
+		if (counter > 0) return;
+
+		const isLastSession = currentSessionIndex >= SESSIONS.length - 1;
+
+		if (isLastSession) {
+			if (!hasCompletedRef.current) {
+				hasCompletedRef.current = true;
+				uiSounds.success();
+				setIsDone(true);
+			}
+
+			return;
 		}
-	}, [counter]);
+
+		const nextIndex = currentSessionIndex + 1;
+		const nextSession = SESSIONS[nextIndex]!;
+		uiSounds.success();
+		setCurrentSessionIndex(nextIndex);
+		setCounter(nextSession.durationInSecs);
+		setTotal(nextSession.durationInSecs);
+	}, [counter, currentSessionIndex]);
 
 	useInput((input, key) => {
 		if (input === 'q') {
@@ -70,8 +109,9 @@ export const Timer = () => {
 		}
 
 		if (input === 'r') {
-			setCounter(DEFAULT_SESSION_TIMER_IN_SECS);
-			setTotal(DEFAULT_SESSION_TIMER_IN_SECS);
+			const currentSession = SESSIONS[currentSessionIndex]!;
+			setCounter(currentSession.durationInSecs);
+			setTotal(currentSession.durationInSecs);
 			setIsPaused(false);
 		}
 	});
@@ -92,9 +132,13 @@ export const Timer = () => {
 						<Confetti onComplete={() => setConfettiFinished(true)} />
 					)
 				) : (
-					<Box flexDirection="column" height={4}>
+					<Box flexDirection="column" height={5}>
 						<Text color="yellow">{formatCounter(counter)}</Text>
 						<Spacer />
+						<Text dimColor>
+							{SESSIONS[currentSessionIndex]!.label} · {currentSessionIndex + 1}
+							/{SESSIONS.length}
+						</Text>
 						<ProgressBar percent={(total - counter) / total} />
 						<Text dimColor>
 							↑ +1 min • space pause/resume • r reset • q quit
