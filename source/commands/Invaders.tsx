@@ -8,7 +8,7 @@ export const GRID_HEIGHT = 10;
 const TICK_MS = 200;
 
 export const INVADER_ROWS = 3;
-export const INVADER_COLS = 8;
+export const INVADER_COLS = 4;
 const INVADER_COL_SPACING = 3;
 const INVADER_ROW_COLORS = ['magenta', 'yellow', 'cyan'];
 const BASE_ROW = 1;
@@ -27,7 +27,7 @@ type GameState = {
 	formationOffsetX: number;
 	formationOffsetY: number;
 	formationDir: 1 | -1;
-	bullet: Bullet | undefined;
+	bullets: Bullet[];
 	status: GameStatus;
 	score: number;
 };
@@ -45,7 +45,7 @@ export function createInitialState(): GameState {
 		formationOffsetX: Math.floor(MAX_OFFSET_X / 2),
 		formationOffsetY: 0,
 		formationDir: 1,
-		bullet: undefined,
+		bullets: [],
 		status: 'playing',
 		score: 0,
 	};
@@ -122,17 +122,36 @@ export function stepBullet(
 	return {bullet: {x: bullet.x, y: nextY}, invaders, hit: false};
 }
 
+export function stepBullets(
+	bullets: Bullet[],
+	invaders: InvaderCell[][],
+	formation: Pick<GameState, 'formationOffsetX' | 'formationOffsetY'>,
+): {bullets: Bullet[]; invaders: InvaderCell[][]; hits: number} {
+	let currentInvaders = invaders;
+	let hits = 0;
+	const nextBullets: Bullet[] = [];
+
+	for (const bullet of bullets) {
+		const result = stepBullet(bullet, currentInvaders, formation);
+		currentInvaders = result.invaders;
+		if (result.hit) hits += 1;
+		if (result.bullet) nextBullets.push(result.bullet);
+	}
+
+	return {bullets: nextBullets, invaders: currentInvaders, hits};
+}
+
 export function stepGame(state: GameState): GameState {
 	if (state.status !== 'playing') return state;
 
-	const bulletResult = stepBullet(state.bullet, state.invaders, state);
-	const score = state.score + (bulletResult.hit ? 1 : 0);
+	const bulletResult = stepBullets(state.bullets, state.invaders, state);
+	const score = state.score + bulletResult.hits;
 
 	if (isFormationCleared(bulletResult.invaders)) {
 		return {
 			...state,
 			invaders: bulletResult.invaders,
-			bullet: bulletResult.bullet,
+			bullets: bulletResult.bullets,
 			score,
 			status: 'won',
 		};
@@ -142,7 +161,7 @@ export function stepGame(state: GameState): GameState {
 	const nextState: GameState = {
 		...state,
 		invaders: bulletResult.invaders,
-		bullet: bulletResult.bullet,
+		bullets: bulletResult.bullets,
 		score,
 		...formation,
 	};
@@ -180,8 +199,7 @@ export function rasterizeGameState(state: GameState): Cell[][] {
 		}
 	}
 
-	if (state.bullet) {
-		const {x, y} = state.bullet;
+	for (const {x, y} of state.bullets) {
 		if (y >= 0 && y < GRID_HEIGHT && x >= 0 && x < GRID_WIDTH) {
 			grid[y]![x] = {char: '|', color: 'yellow'};
 		}
@@ -251,11 +269,11 @@ export const Invaders = ({secondsRemaining, label, onExit}: Props) => {
 			}));
 		}
 
-		if (input === ' ' && !stateRef.current.bullet) {
+		if (input === ' ') {
 			uiSounds.click();
 			setState(previous => ({
 				...previous,
-				bullet: {x: previous.shipX, y: SHIP_ROW - 1},
+				bullets: [...previous.bullets, {x: previous.shipX, y: SHIP_ROW - 1}],
 			}));
 		}
 	});
