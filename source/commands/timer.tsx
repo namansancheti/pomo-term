@@ -1,5 +1,7 @@
-import React, {useState, useEffect, useRef} from 'react';
+import {randomUUID} from 'node:crypto';
+import React, {useState, useEffect, useRef, useCallback} from 'react';
 import {Box, Spacer, Text, useApp, useInput} from 'ink';
+import {recordSessionStart, recordSessionEnd} from '../history/index.js';
 import {ProgressBar} from './ProgressBar.js';
 import {Confetti} from './Confetti.js';
 import {Cat, type CatStatus} from './Cat.js';
@@ -38,7 +40,41 @@ export const Timer = () => {
 	const [isDone, setIsDone] = useState(false);
 	const [confettiFinished, setConfettiFinished] = useState(false);
 	const hasCompletedRef = useRef(false);
+	const currentEntryIdRef = useRef('');
+	const hasEndedCurrentSessionRef = useRef(false);
 	const {exit} = useApp();
+
+	const startSession = useCallback((session: SessionDefinition) => {
+		const id = randomUUID();
+		currentEntryIdRef.current = id;
+		hasEndedCurrentSessionRef.current = false;
+		recordSessionStart({
+			id,
+			kind: session.type,
+			plannedDurationInSecs: session.durationInSecs,
+			startedAt: new Date(),
+		}).catch(error => {
+			console.error('pomo-term: failed to record session start', error);
+		});
+	}, []);
+
+	const endSession = useCallback(
+		(outcome: 'completed' | 'abandoned', actualDurationInSecs: number) => {
+			if (hasEndedCurrentSessionRef.current) return;
+			hasEndedCurrentSessionRef.current = true;
+			recordSessionEnd(currentEntryIdRef.current, {
+				outcome,
+				actualDurationInSecs,
+			}).catch(error => {
+				console.error('pomo-term: failed to record session end', error);
+			});
+		},
+		[],
+	);
+
+	useEffect(() => {
+		startSession(SESSIONS[0]!);
+	}, [startSession]);
 
 	const isPausedRef = useRef(isPaused);
 	useEffect(() => {
@@ -74,6 +110,7 @@ export const Timer = () => {
 		if (isLastSession) {
 			if (!hasCompletedRef.current) {
 				hasCompletedRef.current = true;
+				endSession('completed', total);
 				uiSounds.success();
 				setIsDone(true);
 			}
@@ -83,14 +120,20 @@ export const Timer = () => {
 
 		const nextIndex = currentSessionIndex + 1;
 		const nextSession = SESSIONS[nextIndex]!;
+		endSession('completed', total);
+		startSession(nextSession);
 		uiSounds.success();
 		setCurrentSessionIndex(nextIndex);
 		setCounter(nextSession.durationInSecs);
 		setTotal(nextSession.durationInSecs);
-	}, [counter, currentSessionIndex]);
+	}, [counter, currentSessionIndex, total, endSession, startSession]);
 
 	useInput((input, key) => {
 		if (input === 'q') {
+			if (!isDone) {
+				endSession('abandoned', total - counter);
+			}
+
 			exit();
 			return;
 		}
