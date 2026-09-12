@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Box, Text} from 'ink';
+import {type Cell, gridRowToRuns} from './grid.js';
 
 const GRID_WIDTH = 21;
 const GRID_HEIGHT = 7;
@@ -19,8 +20,6 @@ type Particle = {
 	color: string;
 	life: number;
 };
-
-type Cell = {char: string; color: string} | undefined;
 
 function randomItem<T>(items: T[]): T {
 	return items[Math.floor(Math.random() * items.length)]!;
@@ -64,26 +63,6 @@ export function particlesToGrid(particles: Particle[]): Cell[][] {
 	}
 
 	return grid;
-}
-
-export function gridRowToRuns(
-	row: Cell[],
-): Array<{color?: string; text: string}> {
-	const runs: Array<{color?: string; text: string}> = [];
-
-	for (const cell of row) {
-		const color = cell?.color;
-		const char = cell?.char ?? ' ';
-		const last = runs.at(-1);
-
-		if (last && last.color === color) {
-			last.text += char;
-		} else {
-			runs.push({color, text: char});
-		}
-	}
-
-	return runs;
 }
 
 export const Confetti = ({onComplete}: {onComplete: () => void}) => {

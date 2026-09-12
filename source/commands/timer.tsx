@@ -5,10 +5,11 @@ import {recordSessionStart, recordSessionEnd} from '../history/index.js';
 import {ProgressBar} from './ProgressBar.js';
 import {Confetti} from './Confetti.js';
 import {Cat, type CatStatus} from './Cat.js';
+import {Invaders} from './Invaders.js';
 import {uiSounds} from './synth.js';
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
-const DEFAULT_BREAK_TIMER_IN_SECS = 0.25 * 60;
+const DEFAULT_BREAK_TIMER_IN_SECS = 90;
 
 type SessionType = 'work' | 'break';
 
@@ -39,6 +40,7 @@ export const Timer = () => {
 	const [isPaused, setIsPaused] = useState(false);
 	const [isDone, setIsDone] = useState(false);
 	const [confettiFinished, setConfettiFinished] = useState(false);
+	const [isPlayingGame, setIsPlayingGame] = useState(false);
 	const hasCompletedRef = useRef(false);
 	const currentEntryIdRef = useRef('');
 	const hasEndedCurrentSessionRef = useRef(false);
@@ -80,6 +82,10 @@ export const Timer = () => {
 	useEffect(() => {
 		isPausedRef.current = isPaused;
 	}, [isPaused]);
+
+	useEffect(() => {
+		setIsPlayingGame(false);
+	}, [currentSessionIndex]);
 
 	function formatCounter(counter: number) {
 		const minutes = Math.floor(counter / 60);
@@ -138,7 +144,17 @@ export const Timer = () => {
 			return;
 		}
 
+		if (isPlayingGame) {
+			// Invaders owns its own useInput for movement/shoot/escape while active.
+			return;
+		}
+
 		if (counter <= 0) {
+			return;
+		}
+
+		if (input === 'i' && SESSIONS[currentSessionIndex]!.type === 'break') {
+			setIsPlayingGame(true);
 			return;
 		}
 
@@ -174,6 +190,12 @@ export const Timer = () => {
 					) : (
 						<Confetti onComplete={() => setConfettiFinished(true)} />
 					)
+				) : isPlayingGame ? (
+					<Invaders
+						secondsRemaining={counter}
+						label={SESSIONS[currentSessionIndex]!.label}
+						onExit={() => setIsPlayingGame(false)}
+					/>
 				) : (
 					<Box flexDirection="column" height={5}>
 						<Text color="yellow">{formatCounter(counter)}</Text>
@@ -185,13 +207,18 @@ export const Timer = () => {
 						<ProgressBar percent={(total - counter) / total} />
 						<Text dimColor>
 							↑ +1 min • space pause/resume • r reset • q quit
+							{SESSIONS[currentSessionIndex]!.type === 'break'
+								? ' • i play invaders'
+								: ''}
 						</Text>
 					</Box>
 				)}
 			</Box>
-			<Box alignSelf="flex-end" marginLeft={2}>
-				<Cat status={catStatus} />
-			</Box>
+			{!isPlayingGame && (
+				<Box alignSelf="flex-end" marginLeft={2}>
+					<Cat status={catStatus} />
+				</Box>
+			)}
 		</Box>
 	);
 };
