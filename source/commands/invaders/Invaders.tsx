@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Box, Text, useInput} from 'ink';
-import {type Cell, gridRowToRuns} from './components/grid.js';
-import {uiSounds} from './utils/synth.js';
+import {type Cell, gridRowToRuns} from '../components/grid.js';
+import {uiSounds} from '../utils/synth.js';
 
 export const GRID_WIDTH = 31;
 export const GRID_HEIGHT = 10;

@@ -5,7 +5,7 @@ import {recordSessionStart, recordSessionEnd} from '../history/index.js';
 import {ProgressBar} from './components/ProgressBar.js';
 import {Confetti} from './components/confetti/Confetti.js';
 import {Cat, type CatStatus} from './components/Cat.js';
-import {Invaders} from './Invaders.js';
+import {Invaders} from './invaders/Invaders.js';
 import {uiSounds} from './utils/synth.js';
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
