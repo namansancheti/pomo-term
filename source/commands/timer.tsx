@@ -15,8 +15,8 @@ const CAT_RESERVED_WIDTH = 11;
 const PERCENT_RESERVED_WIDTH = 6;
 const MIN_PROGRESS_BAR_WIDTH = 10;
 
-const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
-const DEFAULT_BREAK_TIMER_IN_SECS = 90;
+const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 20;
+const DEFAULT_BREAK_TIMER_IN_SECS = 10;
 
 type SessionType = 'work' | 'break';
 
@@ -215,7 +215,9 @@ export const Timer = () => {
 			<Box flexDirection="column" flexGrow={1} alignItems="center">
 				{isDone ? (
 					confettiFinished ? (
-						<Text color="red">completed!</Text>
+						<Text color="red" bold>
+							{'completed!'.split('').join(' ').toUpperCase()}
+						</Text>
 					) : (
 						<Confetti onComplete={() => setConfettiFinished(true)} />
 					)
