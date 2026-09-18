@@ -227,7 +227,10 @@ export const Timer = () => {
 					/>
 				) : (
 					<Box flexDirection="column" alignItems="center">
-						<BigDigits text={formatCounter(counter)} color="yellow" />
+						<BigDigits
+							text={formatCounter(counter)}
+							color={isPaused ? 'white' : 'yellow'}
+						/>
 						<Box marginTop={1}>
 							<Text dimColor>
 								{SESSIONS[currentSessionIndex]!.label} ·{' '}
