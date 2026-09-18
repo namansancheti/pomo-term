@@ -2,11 +2,11 @@ import {randomUUID} from 'node:crypto';
 import React, {useState, useEffect, useRef, useCallback} from 'react';
 import {Box, Spacer, Text, useApp, useInput} from 'ink';
 import {recordSessionStart, recordSessionEnd} from '../history/index.js';
-import {ProgressBar} from './ProgressBar.js';
-import {Confetti} from './Confetti.js';
-import {Cat, type CatStatus} from './Cat.js';
+import {ProgressBar} from './components/ProgressBar.js';
+import {Confetti} from './components/confetti/Confetti.js';
+import {Cat, type CatStatus} from './components/Cat.js';
 import {Invaders} from './Invaders.js';
-import {uiSounds} from './synth.js';
+import {uiSounds} from './utils/synth.js';
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
 const DEFAULT_BREAK_TIMER_IN_SECS = 90;
