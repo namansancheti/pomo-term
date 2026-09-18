@@ -1,15 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Box, Text} from 'ink';
-import {type Cell, gridRowToRuns} from './grid.js';
-
-const GRID_WIDTH = 21;
-const GRID_HEIGHT = 7;
-const PARTICLE_COUNT = 30;
-const MAX_TICKS = 13;
-const TICK_MS = 100;
-
-const CHARS = ['*', 'o', '+', '•'];
-const COLORS = ['red', 'yellow', 'green', 'cyan', 'magenta', 'blue', 'white'];
+import {type Cell, gridRowToRuns} from '../grid.js';
+import {
+	GRID_WIDTH,
+	GRID_HEIGHT,
+	PARTICLE_COUNT,
+	CHARS,
+	COLORS,
+	MAX_TICKS,
+	TICK_MS,
+} from './confetti.constants.js';
 
 type Particle = {
 	x: number;

@@ -5,9 +5,9 @@ import {
 	groupByDayOfWeek,
 	groupByDate,
 	type HistoryEntry,
-} from '../history/index.js';
-import {WeekdayBarChart} from './WeekdayBarChart.js';
-import {CalendarHeatmap} from './CalendarHeatmap.js';
+} from '../../history/index.js';
+import {WeekdayBarChart} from './weekday-bar-chart/WeekdayBarChart.js';
+import {CalendarHeatmap} from './calendar-heatmap/CalendarHeatmap.js';
 
 export default function Stats() {
 	const [entries, setEntries] = useState<HistoryEntry[]>();

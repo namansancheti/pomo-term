@@ -1,6 +1,6 @@
 import React from 'react';
 import {Box, Text} from 'ink';
-import {addDays, toLocalDateString} from '../history/index.js';
+import {addDays, toLocalDateString} from '../../../history/index.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const VISIBLE_DAYS = 91; // ~13 weeks, approximating "last 3 months"
