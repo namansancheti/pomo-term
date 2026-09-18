@@ -253,10 +253,34 @@ export const Timer = () => {
 						</Box>
 						<Box marginTop={1}>
 							<Text dimColor>
-								↑ +1 minute • space pause/resume • r reset • q quit
-								{SESSIONS[currentSessionIndex]!.type === 'break'
-									? ' • i play invaders'
-									: ''}
+								<Text bold color="white">
+									↑
+								</Text>{' '}
+								+1 minute •{' '}
+								<Text bold color="white">
+									space
+								</Text>{' '}
+								pause/resume •{' '}
+								<Text bold color="white">
+									r
+								</Text>{' '}
+								reset •{' '}
+								<Text bold color="white">
+									q
+								</Text>{' '}
+								quit
+								{SESSIONS[currentSessionIndex]!.type === 'break' ? (
+									<>
+										{' '}
+										•{' '}
+										<Text bold color="white">
+											i
+										</Text>{' '}
+										play invaders
+									</>
+								) : (
+									''
+								)}
 							</Text>
 						</Box>
 					</Box>
