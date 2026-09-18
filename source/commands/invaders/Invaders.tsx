@@ -5,9 +5,10 @@ import {uiSounds} from '../utils/synth.js';
 
 export const GRID_WIDTH = 31;
 export const GRID_HEIGHT = 10;
-const TICK_MS = 200;
+const FORMATION_TICK_MS = 200;
+const BULLET_TICK_MS = 50;
 
-export const INVADER_ROWS = 3;
+export const INVADER_ROWS = 4;
 export const INVADER_COLS = 4;
 const INVADER_COL_SPACING = 3;
 const INVADER_ROW_COLORS = ['magenta', 'yellow', 'cyan'];
@@ -141,7 +142,7 @@ export function stepBullets(
 	return {bullets: nextBullets, invaders: currentInvaders, hits};
 }
 
-export function stepGame(state: GameState): GameState {
+export function stepGameBullets(state: GameState): GameState {
 	if (state.status !== 'playing') return state;
 
 	const bulletResult = stepBullets(state.bullets, state.invaders, state);
@@ -157,14 +158,19 @@ export function stepGame(state: GameState): GameState {
 		};
 	}
 
-	const formation = stepFormation(state);
-	const nextState: GameState = {
+	return {
 		...state,
 		invaders: bulletResult.invaders,
 		bullets: bulletResult.bullets,
 		score,
-		...formation,
 	};
+}
+
+export function stepGameFormation(state: GameState): GameState {
+	if (state.status !== 'playing') return state;
+
+	const formation = stepFormation(state);
+	const nextState: GameState = {...state, ...formation};
 
 	if (hasFormationReachedShipRow(nextState)) {
 		return {...nextState, status: 'lost'};
@@ -231,19 +237,29 @@ export const Invaders = ({secondsRemaining, label, onExit}: Props) => {
 	}, [state]);
 
 	useEffect(() => {
-		const interval = setInterval(() => {
+		const bulletInterval = setInterval(() => {
 			const previous = stateRef.current;
 			if (previous.status !== 'playing') return;
 
-			const next = stepGame(previous);
+			const next = stepGameBullets(previous);
 			if (next.status === 'won') uiSounds.success();
+
+			setState(next);
+		}, BULLET_TICK_MS);
+
+		const formationInterval = setInterval(() => {
+			const previous = stateRef.current;
+			if (previous.status !== 'playing') return;
+
+			const next = stepGameFormation(previous);
 			if (next.status === 'lost') uiSounds.error();
 
 			setState(next);
-		}, TICK_MS);
+		}, FORMATION_TICK_MS);
 
 		return () => {
-			clearInterval(interval);
+			clearInterval(bulletInterval);
+			clearInterval(formationInterval);
 		};
 	}, []);
 

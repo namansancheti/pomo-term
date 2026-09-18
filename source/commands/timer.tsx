@@ -16,7 +16,7 @@ const PERCENT_RESERVED_WIDTH = 6;
 const MIN_PROGRESS_BAR_WIDTH = 10;
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 20;
-const DEFAULT_BREAK_TIMER_IN_SECS = 10;
+const DEFAULT_BREAK_TIMER_IN_SECS = 60;
 
 type SessionType = 'work' | 'break';
 
