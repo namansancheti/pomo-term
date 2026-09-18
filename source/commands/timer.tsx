@@ -1,12 +1,19 @@
 import {randomUUID} from 'node:crypto';
 import React, {useState, useEffect, useRef, useCallback} from 'react';
-import {Box, Spacer, Text, useApp, useInput} from 'ink';
+import {Box, Text, useApp, useInput, useStdout} from 'ink';
 import {recordSessionStart, recordSessionEnd} from '../history/index.js';
 import {ProgressBar} from './components/ProgressBar.js';
+import {BigDigits} from './components/BigDigits.js';
 import {Confetti} from './components/confetti/Confetti.js';
 import {Cat, type CatStatus} from './components/Cat.js';
 import {Invaders} from './invaders/Invaders.js';
 import {uiSounds} from './utils/synth.js';
+
+// Cat sprite width (9) + its marginLeft (2) in the row alongside the timer.
+const CAT_RESERVED_WIDTH = 11;
+// Space reserved for " 100%" next to the progress bar.
+const PERCENT_RESERVED_WIDTH = 6;
+const MIN_PROGRESS_BAR_WIDTH = 10;
 
 const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 60;
 const DEFAULT_BREAK_TIMER_IN_SECS = 90;
@@ -45,6 +52,19 @@ export const Timer = () => {
 	const currentEntryIdRef = useRef('');
 	const hasEndedCurrentSessionRef = useRef(false);
 	const {exit} = useApp();
+	const {stdout} = useStdout();
+	const [terminalWidth, setTerminalWidth] = useState(stdout.columns || 80);
+
+	useEffect(() => {
+		const handleResize = () => {
+			setTerminalWidth(stdout.columns || 80);
+		};
+
+		stdout.on('resize', handleResize);
+		return () => {
+			stdout.off('resize', handleResize);
+		};
+	}, [stdout]);
 
 	const startSession = useCallback((session: SessionDefinition) => {
 		const id = randomUUID();
@@ -90,7 +110,10 @@ export const Timer = () => {
 	function formatCounter(counter: number) {
 		const minutes = Math.floor(counter / 60);
 		const seconds = counter % 60;
-		return `${minutes}:${seconds}`;
+		return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(
+			2,
+			'0',
+		)}`;
 	}
 
 	useEffect(() => {
@@ -181,9 +204,15 @@ export const Timer = () => {
 		? 'sitting'
 		: 'walking';
 
+	const progressBarWidth = Math.max(
+		MIN_PROGRESS_BAR_WIDTH,
+		terminalWidth - CAT_RESERVED_WIDTH - PERCENT_RESERVED_WIDTH,
+	);
+	const percentLabel = `${Math.round(((total - counter) / total) * 100)}%`;
+
 	return (
 		<Box flexDirection="row">
-			<Box flexDirection="column" flexGrow={1}>
+			<Box flexDirection="column" flexGrow={1} alignItems="center">
 				{isDone ? (
 					confettiFinished ? (
 						<Text color="red">completed!</Text>
@@ -197,20 +226,34 @@ export const Timer = () => {
 						onExit={() => setIsPlayingGame(false)}
 					/>
 				) : (
-					<Box flexDirection="column" height={5}>
-						<Text color="yellow">{formatCounter(counter)}</Text>
-						<Spacer />
-						<Text dimColor>
-							{SESSIONS[currentSessionIndex]!.label} · {currentSessionIndex + 1}
-							/{SESSIONS.length}
-						</Text>
-						<ProgressBar percent={(total - counter) / total} />
-						<Text dimColor>
-							↑ +1 min • space pause/resume • r reset • q quit
-							{SESSIONS[currentSessionIndex]!.type === 'break'
-								? ' • i play invaders'
-								: ''}
-						</Text>
+					<Box flexDirection="column" alignItems="center">
+						<BigDigits text={formatCounter(counter)} color="yellow" />
+						<Box marginTop={1}>
+							<Text dimColor>
+								{SESSIONS[currentSessionIndex]!.label} ·{' '}
+								{currentSessionIndex + 1}/{SESSIONS.length}
+							</Text>
+						</Box>
+						<Box
+							marginTop={1}
+							width="100%"
+							flexDirection="row"
+							justifyContent="center"
+						>
+							<ProgressBar
+								percent={(total - counter) / total}
+								width={progressBarWidth}
+							/>
+							<Text bold> {percentLabel}</Text>
+						</Box>
+						<Box marginTop={1}>
+							<Text dimColor>
+								↑ +1 minute • space pause/resume • r reset • q quit
+								{SESSIONS[currentSessionIndex]!.type === 'break'
+									? ' • i play invaders'
+									: ''}
+							</Text>
+						</Box>
 					</Box>
 				)}
 			</Box>
