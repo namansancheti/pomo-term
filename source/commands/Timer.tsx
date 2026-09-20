@@ -8,6 +8,7 @@ import {Confetti} from './components/confetti/Confetti.js';
 import {Cat, type CatStatus} from './components/Cat.js';
 import {Invaders} from './invaders/Invaders.js';
 import {uiSounds} from './utils/synth.js';
+import {notifySessionEnd} from './utils/notify.js';
 
 // Cat sprite width (9) + its marginLeft (2) in the row alongside the timer.
 const CAT_RESERVED_WIDTH = 11;
@@ -40,7 +41,11 @@ const SESSIONS: SessionDefinition[] = [
 	},
 ];
 
-export const Timer = () => {
+type TimerProps = {
+	isNotifyEnabled?: boolean;
+};
+
+export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 	const [currentSessionIndex, setCurrentSessionIndex] = useState(0);
 	const [counter, setCounter] = useState(SESSIONS[0]!.durationInSecs);
 	const [total, setTotal] = useState(SESSIONS[0]!.durationInSecs);
@@ -141,6 +146,10 @@ export const Timer = () => {
 				hasCompletedRef.current = true;
 				endSession('completed', total);
 				uiSounds.success();
+				if (isNotifyEnabled) {
+					notifySessionEnd(SESSIONS[currentSessionIndex]!, true);
+				}
+
 				setIsDone(true);
 			}
 
@@ -152,10 +161,21 @@ export const Timer = () => {
 		endSession('completed', total);
 		startSession(nextSession);
 		uiSounds.success();
+		if (isNotifyEnabled) {
+			notifySessionEnd(SESSIONS[currentSessionIndex]!, false);
+		}
+
 		setCurrentSessionIndex(nextIndex);
 		setCounter(nextSession.durationInSecs);
 		setTotal(nextSession.durationInSecs);
-	}, [counter, currentSessionIndex, total, endSession, startSession]);
+	}, [
+		counter,
+		currentSessionIndex,
+		total,
+		endSession,
+		startSession,
+		isNotifyEnabled,
+	]);
 
 	useInput((input, key) => {
 		if (input === 'q') {
