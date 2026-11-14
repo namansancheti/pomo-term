@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import React, {useState, useEffect, useRef, useCallback} from 'react';
 import {Box, Text, useApp, useInput, useStdout} from 'ink';
 import {recordSessionStart, recordSessionEnd} from '../history/index.js';
+import type {SessionDefinition} from '../settings/index.js';
 import {ProgressBar} from './components/ProgressBar.js';
 import {BigDigits} from './components/BigDigits.js';
 import {Confetti} from './components/confetti/Confetti.js';
@@ -16,39 +17,15 @@ const CAT_RESERVED_WIDTH = 11;
 const PERCENT_RESERVED_WIDTH = 6;
 const MIN_PROGRESS_BAR_WIDTH = 10;
 
-const DEFAULT_SESSION_TIMER_IN_SECS = 0.5 * 20;
-const DEFAULT_BREAK_TIMER_IN_SECS = 60;
-
-type SessionType = 'work' | 'break';
-
-type SessionDefinition = {
-	type: SessionType;
-	label: string;
-	durationInSecs: number;
-};
-
-const SESSIONS: SessionDefinition[] = [
-	{
-		type: 'work',
-		label: 'work session',
-		durationInSecs: DEFAULT_SESSION_TIMER_IN_SECS,
-	},
-	{type: 'break', label: 'break', durationInSecs: DEFAULT_BREAK_TIMER_IN_SECS},
-	{
-		type: 'work',
-		label: 'work session',
-		durationInSecs: DEFAULT_SESSION_TIMER_IN_SECS,
-	},
-];
-
 type TimerProps = {
+	sessions: SessionDefinition[];
 	isNotifyEnabled?: boolean;
 };
 
-export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
+export const Timer = ({sessions, isNotifyEnabled = false}: TimerProps) => {
 	const [currentSessionIndex, setCurrentSessionIndex] = useState(0);
-	const [counter, setCounter] = useState(SESSIONS[0]!.durationInSecs);
-	const [total, setTotal] = useState(SESSIONS[0]!.durationInSecs);
+	const [counter, setCounter] = useState(sessions[0]!.durationInSecs);
+	const [total, setTotal] = useState(sessions[0]!.durationInSecs);
 	const [isPaused, setIsPaused] = useState(false);
 	const [isDone, setIsDone] = useState(false);
 	const [confettiFinished, setConfettiFinished] = useState(false);
@@ -100,8 +77,8 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 	);
 
 	useEffect(() => {
-		startSession(SESSIONS[0]!);
-	}, [startSession]);
+		startSession(sessions[0]!);
+	}, [sessions, startSession]);
 
 	const isPausedRef = useRef(isPaused);
 	useEffect(() => {
@@ -139,7 +116,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 	useEffect(() => {
 		if (counter > 0) return;
 
-		const isLastSession = currentSessionIndex >= SESSIONS.length - 1;
+		const isLastSession = currentSessionIndex >= sessions.length - 1;
 
 		if (isLastSession) {
 			if (!hasCompletedRef.current) {
@@ -147,7 +124,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 				endSession('completed', total);
 				uiSounds.success();
 				if (isNotifyEnabled) {
-					notifySessionEnd(SESSIONS[currentSessionIndex]!, true);
+					notifySessionEnd(sessions[currentSessionIndex]!, true);
 				}
 
 				setIsDone(true);
@@ -157,12 +134,12 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 		}
 
 		const nextIndex = currentSessionIndex + 1;
-		const nextSession = SESSIONS[nextIndex]!;
+		const nextSession = sessions[nextIndex]!;
 		endSession('completed', total);
 		startSession(nextSession);
 		uiSounds.success();
 		if (isNotifyEnabled) {
-			notifySessionEnd(SESSIONS[currentSessionIndex]!, false);
+			notifySessionEnd(sessions[currentSessionIndex]!, false);
 		}
 
 		setCurrentSessionIndex(nextIndex);
@@ -171,6 +148,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 	}, [
 		counter,
 		currentSessionIndex,
+		sessions,
 		total,
 		endSession,
 		startSession,
@@ -196,7 +174,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 			return;
 		}
 
-		if (input === 'i' && SESSIONS[currentSessionIndex]!.type === 'break') {
+		if (input === 'i' && sessions[currentSessionIndex]!.type === 'break') {
 			setIsPlayingGame(true);
 			return;
 		}
@@ -211,7 +189,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 		}
 
 		if (input === 'r') {
-			const currentSession = SESSIONS[currentSessionIndex]!;
+			const currentSession = sessions[currentSessionIndex]!;
 			setCounter(currentSession.durationInSecs);
 			setTotal(currentSession.durationInSecs);
 			setIsPaused(false);
@@ -244,7 +222,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 				) : isPlayingGame ? (
 					<Invaders
 						secondsRemaining={counter}
-						label={SESSIONS[currentSessionIndex]!.label}
+						label={sessions[currentSessionIndex]!.label}
 						onExit={() => setIsPlayingGame(false)}
 					/>
 				) : (
@@ -255,8 +233,8 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 						/>
 						<Box marginTop={1}>
 							<Text dimColor>
-								{SESSIONS[currentSessionIndex]!.label} ·{' '}
-								{currentSessionIndex + 1}/{SESSIONS.length}
+								{sessions[currentSessionIndex]!.label} ·{' '}
+								{currentSessionIndex + 1}/{sessions.length}
 							</Text>
 						</Box>
 						<Box
@@ -289,7 +267,7 @@ export const Timer = ({isNotifyEnabled = false}: TimerProps) => {
 									q
 								</Text>{' '}
 								quit
-								{SESSIONS[currentSessionIndex]!.type === 'break' ? (
+								{sessions[currentSessionIndex]!.type === 'break' ? (
 									<>
 										{' '}
 										•{' '}

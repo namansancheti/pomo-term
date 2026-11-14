@@ -10,7 +10,7 @@ import type {
 	HistoryEntryOutcome,
 } from './types.js';
 
-function resolveConfigDir(): string {
+export function resolveConfigDir(): string {
 	const xdgConfigHome = process.env['XDG_CONFIG_HOME'];
 	if (xdgConfigHome) return path.join(xdgConfigHome, 'pomo-term');
 

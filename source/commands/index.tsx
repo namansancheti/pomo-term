@@ -1,5 +1,12 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
+import {Text} from 'ink';
 import zod from 'zod';
+import {
+	readSettings,
+	buildSessions,
+	DEFAULT_SETTINGS,
+	type SessionDefinition,
+} from '../settings/index.js';
 import {Timer} from './Timer.js';
 
 export const options = zod.object({
@@ -15,5 +22,22 @@ type Props = {
 };
 
 export default function Index({options}: Props) {
-	return <Timer isNotifyEnabled={options.notify} />;
+	const [sessions, setSessions] = useState<SessionDefinition[]>();
+
+	useEffect(() => {
+		readSettings()
+			.then(settings => {
+				setSessions(buildSessions(settings));
+			})
+			.catch(error => {
+				console.error('pomo-term: failed to read settings', error);
+				setSessions(buildSessions(DEFAULT_SETTINGS));
+			});
+	}, []);
+
+	if (!sessions) {
+		return <Text dimColor>loading…</Text>;
+	}
+
+	return <Timer sessions={sessions} isNotifyEnabled={options.notify} />;
 }

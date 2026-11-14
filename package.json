@@ -11,6 +11,8 @@
 		"build": "tsc",
 		"ts:dev": "tsc --watch",
 		"start": "node dist/cli.js --notify",
+		"start:stats": "node dist/cli.js --notify stats",
+		"start:settings": "node dist/cli.js settings",
 		"dev": "npm run build && npm run start",
 		"test": "prettier --check . && xo && ava"
 	},
