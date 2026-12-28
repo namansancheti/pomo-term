@@ -106,7 +106,7 @@ On `macOS`, notifications are sent using `osascript`, whereas on `Linux` and `Wi
 <details>
 <summary>🔔 View notification example</summary>
 
-![macOS notification](https://raw.githubusercontent.com/namansancheti/pomo-term/main/.github/assets/notification_linux.png)
+![macOS notification](https://raw.githubusercontent.com/namansancheti/pomo-term/main/.github/assets/desktop_notification.png)
 
 </details>
 
