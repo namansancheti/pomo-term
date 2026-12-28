@@ -17,7 +17,7 @@ A simple, delightful and customizable Pomodoro timer for the terminal, built wit
 
 ## Installation
 
-### npm
+### Using NPM
 
 ```bash
 npm install -g pomo-term
@@ -25,9 +25,7 @@ npm install -g pomo-term
 npx pomo-term
 ```
 
-> pomo-term is not on npm yet. Until it is, install from source (below).
-
-### From source
+### Build from source
 
 Requires Node.js 16 or later.
 
@@ -43,15 +41,17 @@ npm link        # puts the `pomo-term` command on your PATH
 
 ```bash
 pomo-term               # start a Pomodoro cycle
-pomo-term --notify      # same, with desktop notifications
 pomo-term settings      # change durations and number of sessions
 pomo-term stats         # view your productivity stats
+pomo-term --notify      # same, with desktop notifications
 pomo-term --help        # list commands and options
 ```
 
-A cycle is a series of work sessions with a break between each one. With the default settings that's 4 × 25-minute work sessions with 5-minute breaks. The current session and your place in the cycle (for example `work session · 3/7`) are shown under the timer. A chime plays when each session ends. When the last session finishes, you get confetti and a `COMPLETED!` banner.
+A cycle is a series of work sessions with a break between each one. Default settings - 4 × 25-minute work sessions, w/ 5-minute breaks.
+The current session and your place in the cycle (for example `work session · 3/7`) are shown under the timer.
+When each session ends, a chime sound is played, and once the last session finishes, there is confetti! 🎉
 
-The cat walks while the timer runs, sits when you pause, and jumps when you finish.
+The cat walks while the timer runs, sits when you pause, and jumps when you finish! 😎
 
 ## Key bindings
 
@@ -69,12 +69,12 @@ The cat walks while the timer runs, sits when you pause, and jumps when you fini
 
 Press `i` during a break to play. The break timer keeps counting down while you play, and the game closes automatically when the next session starts.
 
-| Key       | Action                    |
-| --------- | ------------------------- |
-| `←` / `→` | Move ship                 |
-| `Space`   | Shoot                     |
-| `Esc`     | Return to the timer       |
-| `q`       | Quit pomo-term altogether |
+| Key       | Action              |
+| --------- | ------------------- |
+| `←` / `→` | Move ship           |
+| `Space`   | Shoot               |
+| `Esc`     | Return to the timer |
+| `q`       | Quit pomo-term      |
 
 ### Settings
 
@@ -100,12 +100,13 @@ Every session is recorded with its start and end time, and marked _completed_ or
 
 ## Desktop notifications
 
-Run with `--notify` to get a desktop notification when each work session or break ends, and a final one when the whole cycle is complete. On macOS, notifications are sent through `osascript`. On Linux and Windows, they're sent through [node-notifier](https://github.com/mikaelbr/node-notifier).
+Run with `--notify` to get a desktop notification when each work session or break ends, and a final one when the whole cycle is complete.
+On `macOS`, notifications are sent using `osascript`, whereas on `Linux` and `Windows`, they are sent using [node-notifier](https://github.com/mikaelbr/node-notifier).
 
 <details>
 <summary>🔔 View notification example</summary>
 
-![Linux notification](https://raw.githubusercontent.com/namansancheti/pomo-term/main/.github/assets/notification_linux.png)
+![macOS notification](https://raw.githubusercontent.com/namansancheti/pomo-term/main/.github/assets/notification_linux.png)
 
 </details>
 
