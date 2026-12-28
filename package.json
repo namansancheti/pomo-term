@@ -1,8 +1,23 @@
 {
 	"name": "pomo-term",
-	"version": "0.0.0",
+	"version": "1.0.0",
 	"license": "MIT",
-	"bin": "dist/cli.js",
+	"author": "namansancheti",
+	"description": "A simple, delightful and customizable Pomodoro timer for the Terminal, built using Ink and Pastel.",
+	"keywords": [
+		"terminal",
+		"pomodoro",
+		"timer",
+		"ink",
+		"pastel"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/namansancheti/pomo-term.git"
+	},
+	"bin": {
+		"pomo-term": "dist/cli.js"
+	},
 	"type": "module",
 	"engines": {
 		"node": ">=16"
@@ -14,10 +29,12 @@
 		"start:stats": "node dist/cli.js --notify stats",
 		"start:settings": "node dist/cli.js settings",
 		"dev": "npm run build && npm run start",
-		"test": "prettier --check . && xo && ava"
+		"lint": "prettier --check . && xo && ava",
+		"prepublishOnly": "npm run build"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"!dist/**/*.test.*"
 	],
 	"dependencies": {
 		"ink": "^4.1.0",
